@@ -1,0 +1,1831 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+
+<meta name="viewport"
+      content="width=device-width,
+               initial-scale=1.0,
+               maximum-scale=1.0,
+               user-scalable=no">
+
+<title>밸런스게임 & 다정 도형 테스트</title>
+
+<style>
+
+* {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    min-height: 100%;
+}
+
+body {
+    background: #f7efff;
+
+    font-family:
+        "Apple SD Gothic Neo",
+        "Noto Sans KR",
+        Arial,
+        sans-serif;
+
+    overflow-x: hidden;
+}
+
+
+/* =============================
+   전체 앱
+============================= */
+
+.app {
+    width: 100%;
+    max-width: 500px;
+
+    margin: 0 auto;
+
+    min-height: 100vh;
+
+    background: white;
+
+    position: relative;
+}
+
+
+/* =============================
+   페이지
+============================= */
+
+.page {
+    display: none;
+
+    width: 100%;
+
+    position: relative;
+}
+
+.page.active {
+    display: block;
+}
+
+.page img {
+    display: block;
+
+    width: 100%;
+    height: auto;
+
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-user-drag: none;
+
+    pointer-events: none;
+}
+
+
+/* =============================
+   시작 버튼
+============================= */
+
+.start-btn {
+    position: absolute;
+
+    left: 22%;
+    width: 56%;
+
+    bottom: 6%;
+    height: 10%;
+
+    border: 0;
+
+    background: transparent;
+
+    cursor: pointer;
+
+    z-index: 20;
+}
+
+
+/* =============================
+   밸런스 선택 영역
+============================= */
+
+.choice {
+    position: absolute;
+
+    width: 44%;
+    height: 47%;
+
+    top: 30%;
+
+    border: 0;
+
+    padding: 0;
+
+    background: transparent;
+
+    cursor: pointer;
+
+    border-radius: 25px;
+
+    z-index: 20;
+}
+
+.choice.left {
+    left: 3%;
+}
+
+.choice.right {
+    right: 3%;
+}
+
+
+/* 선택 효과 */
+
+.choice.selected {
+    background: rgba(180, 110, 230, 0.13);
+
+    outline:
+        4px solid rgba(148, 70, 205, 0.75);
+
+    outline-offset: -4px;
+}
+
+
+/* =============================
+   다음 버튼
+============================= */
+
+.next-btn {
+    position: fixed;
+
+    left: 50%;
+
+    bottom:
+        max(
+            18px,
+            env(safe-area-inset-bottom)
+        );
+
+    transform: translateX(-50%);
+
+    width: 180px;
+    height: 54px;
+
+    border: none;
+
+    border-radius: 30px;
+
+    background: #9652cf;
+
+    color: white;
+
+    font-size: 18px;
+    font-weight: bold;
+
+    cursor: pointer;
+
+    display: none;
+
+    z-index: 3000;
+
+    box-shadow:
+        0 5px 18px
+        rgba(86, 35, 120, 0.25);
+}
+
+.next-btn:active {
+    transform:
+        translateX(-50%)
+        scale(0.97);
+}
+
+
+/* =============================
+   도형 테스트
+============================= */
+
+.drawing-container {
+    position: relative;
+
+    width: 100%;
+}
+
+#testImage {
+    display: block;
+
+    width: 100%;
+
+    height: auto;
+}
+
+#drawCanvas {
+    position: absolute;
+
+    left: 0;
+    top: 0;
+
+    width: 100%;
+    height: 100%;
+
+    z-index: 30;
+
+    touch-action: none;
+}
+
+
+/* =============================
+   그림 도구
+============================= */
+
+.drawing-toolbar {
+    position: fixed;
+
+    left: 50%;
+
+    bottom:
+        max(
+            10px,
+            env(safe-area-inset-bottom)
+        );
+
+    transform: translateX(-50%);
+
+    width: calc(100% - 16px);
+
+    max-width: 485px;
+
+    padding: 8px;
+
+    background:
+        rgba(255,255,255,0.96);
+
+    border:
+        1px solid #e3c7f4;
+
+    border-radius: 20px;
+
+    box-shadow:
+        0 4px 18px
+        rgba(80, 30, 110, 0.20);
+
+    display: none;
+
+    align-items: center;
+
+    justify-content: center;
+
+    gap: 5px;
+
+    z-index: 5000;
+}
+
+
+.tool-btn {
+    border: 0;
+
+    padding: 9px 11px;
+
+    border-radius: 16px;
+
+    background: #f0ddff;
+
+    color: #552178;
+
+    font-weight: bold;
+
+    font-size: 13px;
+
+    white-space: nowrap;
+
+    cursor: pointer;
+}
+
+.tool-btn.active {
+    background: #9250c8;
+
+    color: white;
+}
+
+.tool-btn:active {
+    transform: scale(0.96);
+}
+
+
+/* 색상 */
+
+#penColor {
+    width: 36px;
+    height: 36px;
+
+    padding: 0;
+
+    border: none;
+
+    background: none;
+}
+
+
+/* 굵기 */
+
+#penSize {
+    width: 60px;
+}
+
+
+/* =============================
+   결과 화면
+============================= */
+
+.result-box {
+    padding: 40px 20px 100px;
+
+    text-align: center;
+}
+
+.result-box h2 {
+    color: #642897;
+}
+
+.result-item {
+    background: #f4e6ff;
+
+    border-radius: 16px;
+
+    padding: 16px;
+
+    margin: 12px 0;
+
+    color: #552173;
+
+    line-height: 1.5;
+}
+
+
+/* =============================
+   작은 휴대폰
+============================= */
+
+@media (max-width: 380px) {
+
+    .drawing-toolbar {
+        gap: 3px;
+        padding: 6px;
+    }
+
+    .tool-btn {
+        padding: 8px;
+
+        font-size: 12px;
+    }
+
+    #penSize {
+        width: 48px;
+    }
+
+    #penColor {
+        width: 32px;
+        height: 32px;
+    }
+}
+
+</style>
+</head>
+
+
+<body>
+
+
+<div class="app">
+
+
+<!-- =============================
+     시작 화면
+============================= -->
+
+<div
+    class="page active"
+    id="page0"
+>
+
+    <img
+        src="images/start.png"
+        alt="밸런스게임 시작"
+    >
+
+    <button
+        type="button"
+        class="start-btn"
+        onclick="goPage(1)"
+        aria-label="지금 시작하기">
+    </button>
+
+</div>
+
+
+
+<!-- =============================
+     1번 질문
+============================= -->
+
+<div
+    class="page balance-page"
+    id="page1"
+>
+
+    <img
+        src="images/Q1.png"
+        alt="밸런스게임 1번 질문"
+    >
+
+    <button
+        type="button"
+        class="choice left"
+        onclick="
+            selectChoice(
+                1,
+                '3일에 1번 연락',
+                this
+            )
+        "
+        aria-label="3일에 1번 연락">
+    </button>
+
+    <button
+        type="button"
+        class="choice right"
+        onclick="
+            selectChoice(
+                1,
+                '5분마다 연락',
+                this
+            )
+        "
+        aria-label="5분마다 연락">
+    </button>
+
+</div>
+
+
+
+<!-- =============================
+     2번 질문
+============================= -->
+
+<div
+    class="page balance-page"
+    id="page2"
+>
+
+    <img
+        src="images/Q2.png"
+        alt="밸런스게임 2번 질문"
+    >
+
+    <button
+        type="button"
+        class="choice left"
+        onclick="
+            selectChoice(
+                2,
+                '집착광공',
+                this
+            )
+        "
+        aria-label="집착광공">
+    </button>
+
+    <button
+        type="button"
+        class="choice right"
+        onclick="
+            selectChoice(
+                2,
+                '방목형',
+                this
+            )
+        "
+        aria-label="방목형">
+    </button>
+
+</div>
+
+
+
+<!-- =============================
+     3번 질문
+============================= -->
+
+<div
+    class="page balance-page"
+    id="page3"
+>
+
+    <img
+        src="images/Q3.png"
+        alt="밸런스게임 3번 질문"
+    >
+
+    <button
+        type="button"
+        class="choice left"
+        onclick="
+            selectChoice(
+                3,
+                '한달 데이트 비용 10만원 쓰는 애인',
+                this
+            )
+        "
+        aria-label="한달 데이트 비용 10만원 쓰는 애인">
+    </button>
+
+    <button
+        type="button"
+        class="choice right"
+        onclick="
+            selectChoice(
+                3,
+                '한달 월급 다쓰는 애인',
+                this
+            )
+        "
+        aria-label="한달 월급 다쓰는 애인">
+    </button>
+
+</div>
+
+
+
+<!-- =============================
+     4번 질문
+============================= -->
+
+<div
+    class="page balance-page"
+    id="page4"
+>
+
+    <img
+        src="images/Q4.png"
+        alt="밸런스게임 4번 질문"
+    >
+
+    <button
+        type="button"
+        class="choice left"
+        onclick="
+            selectChoice(
+                4,
+                '친구 같은 애인',
+                this
+            )
+        "
+        aria-label="친구 같은 애인">
+    </button>
+
+    <button
+        type="button"
+        class="choice right"
+        onclick="
+            selectChoice(
+                4,
+                '엄마, 아빠 같은 애인',
+                this
+            )
+        "
+        aria-label="엄마 아빠 같은 애인">
+    </button>
+
+</div>
+
+
+
+<!-- =============================
+     마지막 다정 도형 테스트
+============================= -->
+
+<div
+    class="page"
+    id="page5"
+>
+
+    <div class="drawing-container">
+
+        <img
+            id="testImage"
+            src="images/last.png"
+            alt="다정 도형 테스트"
+            onload="prepareCanvas()"
+        >
+
+        <canvas id="drawCanvas"></canvas>
+
+    </div>
+
+</div>
+
+
+
+<!-- =============================
+     결과 화면
+============================= -->
+
+<div
+    class="page"
+    id="page6"
+>
+
+    <div class="result-box">
+
+        <h2>
+            💜 선택 완료
+        </h2>
+
+        <p>
+            내가 고른 밸런스게임 결과예요.
+        </p>
+
+        <div id="resultList"></div>
+
+        <br>
+
+        <button
+            type="button"
+            class="tool-btn"
+            onclick="goPage(5)">
+            ← 도형 테스트로 돌아가기
+        </button>
+
+        <br><br>
+
+        <button
+            type="button"
+            class="tool-btn"
+            onclick="restartApp()">
+            처음부터 다시하기
+        </button>
+
+    </div>
+
+</div>
+
+
+</div>
+
+
+
+<!-- =============================
+     다음 버튼
+============================= -->
+
+<button
+    type="button"
+    id="nextBtn"
+    class="next-btn"
+    onclick="nextPage()">
+    다음 →
+</button>
+
+
+
+<!-- =============================
+     그림 도구
+============================= -->
+
+<div
+    id="drawingToolbar"
+    class="drawing-toolbar"
+>
+
+    <input
+        type="color"
+        id="penColor"
+        value="#6f2c91"
+        aria-label="펜 색상"
+    >
+
+    <input
+        type="range"
+        id="penSize"
+        min="2"
+        max="15"
+        value="5"
+        aria-label="펜 굵기"
+    >
+
+    <button
+        type="button"
+        id="penBtn"
+        class="tool-btn active"
+        onclick="setPen()">
+        ✏️ 펜
+    </button>
+
+    <button
+        type="button"
+        id="eraserBtn"
+        class="tool-btn"
+        onclick="setEraser()">
+        지우개
+    </button>
+
+    <button
+        type="button"
+        class="tool-btn"
+        onclick="clearCanvas()">
+        초기화
+    </button>
+
+    <button
+        type="button"
+        class="tool-btn"
+        onclick="showResult()">
+        완료
+    </button>
+
+</div>
+
+
+
+<script>
+
+
+/* =============================
+   기본 변수
+============================= */
+
+let currentPage = 0;
+
+let answers = {};
+
+let drawing = false;
+
+let eraser = false;
+
+let canvasReady = false;
+
+
+const canvas =
+    document.getElementById(
+        "drawCanvas"
+    );
+
+const ctx =
+    canvas.getContext(
+        "2d"
+    );
+
+
+/* 그림 임시 저장 */
+
+const savedCanvas =
+    document.createElement(
+        "canvas"
+    );
+
+const savedCtx =
+    savedCanvas.getContext(
+        "2d"
+    );
+
+
+
+/* =============================
+   페이지 이동
+============================= */
+
+function goPage(pageNumber) {
+
+
+    document
+        .querySelectorAll(
+            ".page"
+        )
+        .forEach(
+            function(page) {
+
+                page.classList.remove(
+                    "active"
+                );
+
+            }
+        );
+
+
+    const target =
+        document.getElementById(
+            "page" + pageNumber
+        );
+
+
+    if (!target) {
+
+        return;
+    }
+
+
+    target.classList.add(
+        "active"
+    );
+
+
+    currentPage =
+        pageNumber;
+
+
+    const nextBtn =
+        document.getElementById(
+            "nextBtn"
+        );
+
+
+    nextBtn.style.display =
+        "none";
+
+
+    const toolbar =
+        document.getElementById(
+            "drawingToolbar"
+        );
+
+
+    /* 도형 테스트 */
+
+    if (pageNumber === 5) {
+
+
+        toolbar.style.display =
+            "flex";
+
+
+        setTimeout(
+            function() {
+
+                prepareCanvas();
+
+            },
+            100
+        );
+
+    }
+
+
+    else {
+
+
+        toolbar.style.display =
+            "none";
+
+    }
+
+
+    /*
+       이미 선택한 질문이면
+       다음 버튼 유지
+    */
+
+    if (
+        pageNumber >= 1 &&
+        pageNumber <= 4 &&
+        answers[pageNumber]
+    ) {
+
+        nextBtn.style.display =
+            "block";
+    }
+
+
+    window.scrollTo(
+        0,
+        0
+    );
+
+}
+
+
+
+/* =============================
+   밸런스게임 선택
+============================= */
+
+function selectChoice(
+    question,
+    answer,
+    element
+) {
+
+
+    const page =
+        document.getElementById(
+            "page" + question
+        );
+
+
+    page
+        .querySelectorAll(
+            ".choice"
+        )
+        .forEach(
+            function(choice) {
+
+                choice.classList.remove(
+                    "selected"
+                );
+
+            }
+        );
+
+
+    element.classList.add(
+        "selected"
+    );
+
+
+    answers[question] =
+        answer;
+
+
+    document
+        .getElementById(
+            "nextBtn"
+        )
+        .style.display =
+        "block";
+
+}
+
+
+
+/* =============================
+   다음
+============================= */
+
+function nextPage() {
+
+
+    if (
+        currentPage >= 1 &&
+        currentPage <= 4 &&
+        !answers[currentPage]
+    ) {
+
+        return;
+    }
+
+
+    if (currentPage < 4) {
+
+
+        goPage(
+            currentPage + 1
+        );
+
+    }
+
+
+    else {
+
+
+        goPage(5);
+
+    }
+
+}
+
+
+
+/* =============================
+   캔버스 준비
+============================= */
+
+function prepareCanvas() {
+
+
+    if (currentPage !== 5) {
+
+        return;
+    }
+
+
+    const image =
+        document.getElementById(
+            "testImage"
+        );
+
+
+    if (
+        !image.complete ||
+        image.clientWidth === 0
+    ) {
+
+        return;
+    }
+
+
+    resizeCanvas();
+
+}
+
+
+
+/* =============================
+   캔버스 크기
+============================= */
+
+function resizeCanvas() {
+
+
+    const image =
+        document.getElementById(
+            "testImage"
+        );
+
+
+    const rect =
+        image.getBoundingClientRect();
+
+
+    if (
+        rect.width === 0 ||
+        rect.height === 0
+    ) {
+
+        return;
+    }
+
+
+    if (canvasReady) {
+
+        saveCurrentDrawing();
+
+    }
+
+
+    const ratio =
+        Math.min(
+            window.devicePixelRatio || 1,
+            2
+        );
+
+
+    canvas.width =
+        Math.round(
+            rect.width * ratio
+        );
+
+
+    canvas.height =
+        Math.round(
+            rect.height * ratio
+        );
+
+
+    canvas.style.width =
+        rect.width + "px";
+
+
+    canvas.style.height =
+        rect.height + "px";
+
+
+    ctx.setTransform(
+        ratio,
+        0,
+        0,
+        ratio,
+        0,
+        0
+    );
+
+
+    ctx.lineCap =
+        "round";
+
+
+    ctx.lineJoin =
+        "round";
+
+
+    canvasReady =
+        true;
+
+
+    restoreDrawing();
+
+}
+
+
+
+/* =============================
+   그림 저장
+============================= */
+
+function saveCurrentDrawing() {
+
+
+    if (
+        canvas.width === 0 ||
+        canvas.height === 0
+    ) {
+
+        return;
+    }
+
+
+    savedCanvas.width =
+        canvas.width;
+
+
+    savedCanvas.height =
+        canvas.height;
+
+
+    savedCtx.clearRect(
+        0,
+        0,
+        savedCanvas.width,
+        savedCanvas.height
+    );
+
+
+    savedCtx.drawImage(
+        canvas,
+        0,
+        0
+    );
+
+}
+
+
+
+/* =============================
+   그림 복원
+============================= */
+
+function restoreDrawing() {
+
+
+    if (
+        savedCanvas.width === 0 ||
+        savedCanvas.height === 0
+    ) {
+
+        return;
+    }
+
+
+    const ratio =
+        Math.min(
+            window.devicePixelRatio || 1,
+            2
+        );
+
+
+    ctx.save();
+
+
+    ctx.setTransform(
+        1,
+        0,
+        0,
+        1,
+        0,
+        0
+    );
+
+
+    ctx.drawImage(
+
+        savedCanvas,
+
+        0,
+        0,
+
+        savedCanvas.width,
+        savedCanvas.height,
+
+        0,
+        0,
+
+        canvas.width,
+        canvas.height
+    );
+
+
+    ctx.restore();
+
+
+    ctx.setTransform(
+        ratio,
+        0,
+        0,
+        ratio,
+        0,
+        0
+    );
+
+}
+
+
+
+/* =============================
+   좌표
+============================= */
+
+function getPosition(event) {
+
+
+    const rect =
+        canvas.getBoundingClientRect();
+
+
+    return {
+
+        x:
+            event.clientX -
+            rect.left,
+
+        y:
+            event.clientY -
+            rect.top
+
+    };
+
+}
+
+
+
+/* =============================
+   그림 시작
+============================= */
+
+function startDrawing(event) {
+
+
+    if (currentPage !== 5) {
+
+        return;
+    }
+
+
+    event.preventDefault();
+
+
+    drawing =
+        true;
+
+
+    const pos =
+        getPosition(
+            event
+        );
+
+
+    ctx.beginPath();
+
+
+    ctx.moveTo(
+        pos.x,
+        pos.y
+    );
+
+
+    applyPenStyle();
+
+
+    ctx.lineTo(
+        pos.x + 0.01,
+        pos.y + 0.01
+    );
+
+
+    ctx.stroke();
+
+}
+
+
+
+/* =============================
+   그림 그리기
+============================= */
+
+function draw(event) {
+
+
+    if (!drawing) {
+
+        return;
+    }
+
+
+    event.preventDefault();
+
+
+    const pos =
+        getPosition(
+            event
+        );
+
+
+    applyPenStyle();
+
+
+    ctx.lineTo(
+        pos.x,
+        pos.y
+    );
+
+
+    ctx.stroke();
+
+}
+
+
+
+/* =============================
+   펜 스타일
+============================= */
+
+function applyPenStyle() {
+
+
+    const size =
+        Number(
+            document
+                .getElementById(
+                    "penSize"
+                )
+                .value
+        );
+
+
+    if (eraser) {
+
+
+        ctx.globalCompositeOperation =
+            "destination-out";
+
+
+        ctx.lineWidth =
+            size * 3;
+
+    }
+
+
+    else {
+
+
+        ctx.globalCompositeOperation =
+            "source-over";
+
+
+        ctx.strokeStyle =
+            document
+                .getElementById(
+                    "penColor"
+                )
+                .value;
+
+
+        ctx.lineWidth =
+            size;
+
+    }
+
+
+    ctx.lineCap =
+        "round";
+
+
+    ctx.lineJoin =
+        "round";
+
+}
+
+
+
+/* =============================
+   그림 종료
+============================= */
+
+function stopDrawing(event) {
+
+
+    if (!drawing) {
+
+        return;
+    }
+
+
+    if (event) {
+
+        event.preventDefault();
+
+    }
+
+
+    drawing =
+        false;
+
+
+    ctx.closePath();
+
+
+    saveCurrentDrawing();
+
+}
+
+
+
+/* =============================
+   마우스 / 터치 / 펜
+============================= */
+
+canvas.addEventListener(
+    "pointerdown",
+    function(event) {
+
+
+        try {
+
+            canvas.setPointerCapture(
+                event.pointerId
+            );
+
+        }
+
+        catch (e) {
+
+        }
+
+
+        startDrawing(
+            event
+        );
+
+    }
+);
+
+
+canvas.addEventListener(
+    "pointermove",
+    draw
+);
+
+
+canvas.addEventListener(
+    "pointerup",
+    stopDrawing
+);
+
+
+canvas.addEventListener(
+    "pointercancel",
+    stopDrawing
+);
+
+
+
+/* =============================
+   펜
+============================= */
+
+function setPen() {
+
+
+    eraser =
+        false;
+
+
+    document
+        .getElementById(
+            "penBtn"
+        )
+        .classList.add(
+            "active"
+        );
+
+
+    document
+        .getElementById(
+            "eraserBtn"
+        )
+        .classList.remove(
+            "active"
+        );
+
+}
+
+
+
+/* =============================
+   지우개
+============================= */
+
+function setEraser() {
+
+
+    eraser =
+        true;
+
+
+    document
+        .getElementById(
+            "eraserBtn"
+        )
+        .classList.add(
+            "active"
+        );
+
+
+    document
+        .getElementById(
+            "penBtn"
+        )
+        .classList.remove(
+            "active"
+        );
+
+}
+
+
+
+/* =============================
+   전체 삭제
+============================= */
+
+function clearCanvas() {
+
+
+    const ok =
+        confirm(
+            "그린 내용을 모두 지울까요?"
+        );
+
+
+    if (!ok) {
+
+        return;
+    }
+
+
+    ctx.save();
+
+
+    ctx.setTransform(
+        1,
+        0,
+        0,
+        1,
+        0,
+        0
+    );
+
+
+    ctx.clearRect(
+        0,
+        0,
+        canvas.width,
+        canvas.height
+    );
+
+
+    ctx.restore();
+
+
+    savedCanvas.width =
+        0;
+
+
+    savedCanvas.height =
+        0;
+
+
+    prepareCanvas();
+
+}
+
+
+
+/* =============================
+   결과 표시
+============================= */
+
+function showResult() {
+
+
+    saveCurrentDrawing();
+
+
+    const resultList =
+        document.getElementById(
+            "resultList"
+        );
+
+
+    resultList.innerHTML =
+        "";
+
+
+    const titles = {
+
+        1: "연락 빈도",
+
+        2: "연애 스타일",
+
+        3: "데이트 비용",
+
+        4: "연인의 모습"
+
+    };
+
+
+    for (
+        let i = 1;
+        i <= 4;
+        i++
+    ) {
+
+
+        const item =
+            document.createElement(
+                "div"
+            );
+
+
+        item.className =
+            "result-item";
+
+
+        item.innerHTML =
+
+            "<strong>" +
+
+            i +
+
+            "번 · " +
+
+            titles[i] +
+
+            "</strong>" +
+
+            "<br><br>" +
+
+            (
+                answers[i] ||
+                "선택하지 않음"
+            );
+
+
+        resultList.appendChild(
+            item
+        );
+
+    }
+
+
+    goPage(6);
+
+}
+
+
+
+/* =============================
+   처음부터
+============================= */
+
+function restartApp() {
+
+
+    answers =
+        {};
+
+
+    document
+        .querySelectorAll(
+            ".choice"
+        )
+        .forEach(
+            function(choice) {
+
+                choice.classList.remove(
+                    "selected"
+                );
+
+            }
+        );
+
+
+    ctx.save();
+
+
+    ctx.setTransform(
+        1,
+        0,
+        0,
+        1,
+        0,
+        0
+    );
+
+
+    ctx.clearRect(
+        0,
+        0,
+        canvas.width,
+        canvas.height
+    );
+
+
+    ctx.restore();
+
+
+    savedCanvas.width =
+        0;
+
+
+    savedCanvas.height =
+        0;
+
+
+    setPen();
+
+
+    goPage(0);
+
+}
+
+
+
+/* =============================
+   화면 크기 변경
+============================= */
+
+let resizeTimer;
+
+
+window.addEventListener(
+    "resize",
+    function() {
+
+
+        if (currentPage !== 5) {
+
+            return;
+        }
+
+
+        clearTimeout(
+            resizeTimer
+        );
+
+
+        resizeTimer =
+            setTimeout(
+                function() {
+
+                    resizeCanvas();
+
+                },
+                200
+            );
+
+    }
+);
+
+
+
+/* =============================
+   이미지 드래그 방지
+============================= */
+
+document
+    .querySelectorAll(
+        "img"
+    )
+    .forEach(
+        function(img) {
+
+
+            img.addEventListener(
+                "dragstart",
+                function(event) {
+
+                    event.preventDefault();
+
+                }
+            );
+
+
+        }
+    );
+
+
+</script>
+
+</body>
+</html>
